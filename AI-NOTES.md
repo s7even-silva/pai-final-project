@@ -13,7 +13,9 @@ Herramienta: Claude Code (modelo Claude Opus 5.5, de Anthropic), en VS Code. Est
 - Decidió cambiar de proyecto para que el modelo fuera una regresión logística o una red neuronal.
 - Eligió la pregunta entre las opciones de la IA.
 - Preguntó si el modelo tendría en cuenta los factores de los que depende la lluvia: lo del día, el mes y factores climáticos como El Niño. De ahí salió la opción de incluir El Niño.
-- Pendiente: escribir su predicción y elegir las opciones en `lluvia/prediccion.md`, antes de bajar los datos.
+- Escribió sus predicciones en `lluvia/prediccion.md` y eligió las opciones: día con lluvia = 1 mm o más, años 1980–2026, test bloqueado del 2023-01-01 al 2026-12-19, todas las entradas del día, e incluir El Niño. Lo guardó en git (commit `10e55fd`, 20-dic-2026 23:31) antes de bajar los datos.
+- Bajó los datos de Open-Meteo (`lluvia/tingo_maria.csv`) con el comando que le dio la IA.
+- Pendiente: pedir el código, abrir el test una sola vez, elegir entre PDF o app, y hacer el writeup, el video y la miniatura.
 
 ## Lo que hizo la IA
 
@@ -21,3 +23,4 @@ Herramienta: Claude Code (modelo Claude Opus 5.5, de Anthropic), en VS Code. Est
 - A pedido del estudiante, borró del repositorio los archivos de los sismos y el zip del starter pack, y devolvió `SOURCES.md` a la plantilla del curso.
 - Escribió la plantilla `lluvia/prediccion.md`. Las preguntas y las opciones son de la IA; las respuestas y las elecciones son del estudiante.
 - Agregó a la plantilla la opción de incluir El Niño (índice ONI de NOAA) y comprobó que ese archivo se puede bajar.
+- Bajó el índice ONI (`lluvia/oni.txt`). Revisó los dos archivos (filas, fechas, días faltantes, datos vacíos) sin mirar los valores de lluvia, y anotó las fuentes en `SOURCES.md` con las licencias verificadas.
