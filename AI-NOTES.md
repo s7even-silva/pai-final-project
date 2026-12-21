@@ -12,6 +12,7 @@ Herramienta: Claude Code (modelo Claude Opus 5.5, de Anthropic), en VS Code. Est
 
 - Decidió cambiar de proyecto para que el modelo fuera una regresión logística o una red neuronal.
 - Eligió la pregunta entre las opciones de la IA.
+- Preguntó si el modelo tendría en cuenta los factores de los que depende la lluvia: lo del día, el mes y factores climáticos como El Niño. De ahí salió la opción de incluir El Niño.
 - Pendiente: escribir su predicción y elegir las opciones en `lluvia/prediccion.md`, antes de bajar los datos.
 
 ## Lo que hizo la IA
@@ -19,3 +20,4 @@ Herramienta: Claude Code (modelo Claude Opus 5.5, de Anthropic), en VS Code. Est
 - Propuso las tres opciones y comprobó que los datos de Open-Meteo y de Lichess se pueden bajar, sin mostrarle al estudiante datos de lluvia de Tingo María.
 - A pedido del estudiante, borró del repositorio los archivos de los sismos y el zip del starter pack, y devolvió `SOURCES.md` a la plantilla del curso.
 - Escribió la plantilla `lluvia/prediccion.md`. Las preguntas y las opciones son de la IA; las respuestas y las elecciones son del estudiante.
+- Agregó a la plantilla la opción de incluir El Niño (índice ONI de NOAA) y comprobó que ese archivo se puede bajar.
