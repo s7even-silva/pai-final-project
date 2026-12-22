@@ -1,0 +1,182 @@
+Data: (17151, 6) from 1980-01-01 to 2026-12-15
+        date  rain  humidity  pressure  tmax  tmin
+0 1980-01-01   9.9      92.0    1013.9  23.7  21.1
+1 1980-01-02   9.2      92.0    1013.7  26.5  20.4
+2 1980-01-03   1.1      85.0    1012.5  29.1  19.7
+3 1980-01-04   0.6      82.0    1012.6  28.9  19.0
+4 1980-01-05   0.2      81.0    1012.5  29.5  19.4
+
+Missing values:
+rained_today    0
+rain_today      0
+humidity        0
+pressure        0
+tmax            0
+tmin            0
+month_1         0
+month_2         0
+month_3         0
+month_4         0
+month_5         0
+month_6         0
+month_7         0
+month_8         0
+month_9         0
+month_10        0
+month_11        0
+month_12        0
+oni             0
+dtype: int64
+
+Rows:
+Training: 14244
+Validation: 1461
+Test: 1445
+
+References:
+Prediction 1: 0.6817607413647851
+Prediction 2 if it rained: 0.8195860364535064
+Prediction 2 if it did not rain: 0.38649900727994707
+Score 1: -411.48068554299726
+Score 2: -337.83451738023575
+
+Guesses: 20% of days with rain (80% sure: 10%-40%), 40% if it rained today, 10% if dry today
+Training data: 68.2%, 82.0% and 38.6%
+Logistic with ONI 500 -2875.175700571048 validation: -281.2880167932973
+Logistic with ONI 1000 -2867.4025453941913 validation: -280.713980427161
+Logistic with ONI 1500 -2864.059603327315 validation: -280.63480963763897
+Logistic with ONI 2000 -2862.572611545365 validation: -280.6775373851072
+Logistic with ONI 2500 -2861.9034839871156 validation: -280.7438795290682
+Logistic with ONI 3000 -2861.600351015867 validation: -280.8046330819217
+Logistic with ONI keeps the parameters from step 1500
+Logistic without ONI 500 -2882.343197354279 validation: -281.7426758813433
+Logistic without ONI 1000 -2874.855902074789 validation: -281.0425553364371
+Logistic without ONI 1500 -2871.641727140271 validation: -280.8643522517439
+Logistic without ONI 2000 -2870.2134445834618 validation: -280.83759053168774
+Logistic without ONI 2500 -2869.5714113663353 validation: -280.8560329907366
+Logistic without ONI 3000 -2869.2808897124814 validation: -280.8839446183937
+Logistic without ONI keeps the parameters from step 1900
+
+Logistic:
+With ONI: -280.63480963763897
+Without ONI: -280.83743412441737
+month_3 0.9778498425165895
+month_2 0.8822850432698275
+month_4 0.8665518984793694
+rained_today 0.6625027743693833
+month_1 0.6134003771988717
+month_12 0.5663465807808041
+month_11 0.5484425533527856
+month_9 0.5477549788784002
+pressure -0.5284942997917472
+rain_today 0.5137245333380485
+humidity 0.49596284076902936
+month_10 0.4914426569481639
+month_8 0.48768723460990054
+month_5 0.4055592879285881
+month_7 0.3423942979432199
+month_6 0.2828623262073335
+tmax 0.24572970773611164
+oni -0.141903784902754
+tmin 0.12626841972569702
+Network with ONI 500 -2869.8657236188683 validation: -284.58724094776784
+Network with ONI 1000 -2853.248121037608 validation: -282.2588539977798
+Network with ONI 1500 -2838.7413427607194 validation: -280.42590188110586
+Network with ONI 2000 -2825.396642255724 validation: -279.1111049549084
+Network with ONI 2500 -2817.922792544088 validation: -278.8449777619411
+Network with ONI 3000 -2812.370344052443 validation: -278.9236901481364
+Network with ONI 3500 -2807.392942397042 validation: -279.139881512419
+Network with ONI 4000 -2803.3906569061564 validation: -279.31087808594884
+Network with ONI 4500 -2799.9918255821603 validation: -279.43799834673496
+Network with ONI 5000 -2796.8954295388726 validation: -279.5551046601179
+Network with ONI keeps the parameters from step 2600
+Network without ONI 500 -2874.352711807682 validation: -286.3725557162064
+Network without ONI 1000 -2852.197779928797 validation: -281.88122648930005
+Network without ONI 1500 -2838.1335197951057 validation: -279.8018181562313
+Network without ONI 2000 -2828.579821924556 validation: -278.92400443152843
+Network without ONI 2500 -2821.5284945809517 validation: -278.39268360556855
+Network without ONI 3000 -2816.357438959935 validation: -278.12971626438394
+Network without ONI 3500 -2812.8321219700156 validation: -278.0157590136066
+Network without ONI 4000 -2810.387241927677 validation: -277.9515365602074
+Network without ONI 4500 -2808.5137170624803 validation: -277.90215535449613
+Network without ONI 5000 -2806.935515229686 validation: -277.86520164157025
+Network without ONI keeps the parameters from step 5000
+
+Neural network:
+With ONI: -278.8405292111276
+Without ONI: -277.86520164157025
+
+Results:
+                     Model       Score
+Neural network without ONI -277.865202
+   Neural network with ONI -278.840529
+         Logistic with ONI -280.634810
+      Logistic without ONI -280.837434
+               Reference 2 -337.834517
+               Reference 1 -411.480686
+
+Winner: Neural network without ONI
+
+== Validation 2019-2022: 1461 days, it rained on 65.2% of them ==
+                               Score  Score per day  Avg. prob. of what happened  Average gap
+Neural network without ONI -277.8652        -0.1902                       0.6454       0.0130
+Neural network with ONI    -278.8405        -0.1909                       0.6444       0.0253
+Logistic with ONI          -280.6348        -0.1921                       0.6426       0.0229
+Logistic without ONI       -280.8374        -0.1922                       0.6424       0.0183
+Reference 2                -337.8345        -0.2312                       0.5872       0.0171
+Reference 1                -411.4807        -0.2816                       0.5228       0.0302
+Avg. prob. of what happened = 10^(score per day): the average (geometric mean) probability that the model gave to what really happened.
+
+Calibration of the winner (Neural network without ONI), by groups of days:
+0-10%: Days=21 Predicted=0.0866 Real=0.0476 Gap=0.0389
+10-20%: Days=130 Predicted=0.1530 Real=0.1385 Gap=0.0145
+20-30%: Days=126 Predicted=0.2484 Real=0.2143 Gap=0.0341
+30-40%: Days=91 Predicted=0.3520 Real=0.3516 Gap=0.0004
+40-50%: Days=93 Predicted=0.4493 Real=0.4516 Gap=0.0024
+50-60%: Days=92 Predicted=0.5503 Real=0.5652 Gap=0.0149
+60-70%: Days=102 Predicted=0.6511 Real=0.6765 Gap=0.0253
+70-80%: Days=150 Predicted=0.7505 Real=0.7467 Gap=0.0038
+80-90%: Days=281 Predicted=0.8538 Real=0.8648 Gap=0.0110
+90-100%: Days=375 Predicted=0.9385 Real=0.9493 Gap=0.0109
+Average gap: 0.0130
+Days it said 50% or more: it said 82.1% on average, and it rained on 83.2%
+Days it said less than 50%: it said 27.5% on average, and it rained on 26.0%
+
+How sure? Each comparison is repeated on 2000 resamples of whole months, with replacement:
+Neural network with ONI vs Logistic with ONI: score difference +1.79; Neural network with ONI scores higher in 82% of resamples
+Neural network without ONI vs Logistic without ONI: score difference +2.97; Neural network without ONI scores higher in 92% of resamples
+Logistic with ONI vs Logistic without ONI: score difference +0.20; Logistic with ONI scores higher in 60% of resamples
+Neural network with ONI vs Neural network without ONI: score difference -0.98; Neural network with ONI scores higher in 29% of resamples
+Neural network without ONI vs Reference 2: score difference +59.97; Neural network without ONI scores higher in 100% of resamples
+
+== Test 2023-2026: 1445 days, it rained on 68.7% of them ==
+                               Score  Score per day  Avg. prob. of what happened  Average gap
+Neural network with ONI    -254.1616        -0.1759                       0.6670       0.0412
+Neural network without ONI -255.1246        -0.1766                       0.6660       0.0417
+Logistic with ONI          -256.2415        -0.1773                       0.6648       0.0507
+Logistic without ONI       -256.5740        -0.1776                       0.6644       0.0459
+Reference 2                -306.6484        -0.2122                       0.6135       0.0434
+Reference 1                -389.9587        -0.2699                       0.5372       0.0054
+Avg. prob. of what happened = 10^(score per day): the average (geometric mean) probability that the model gave to what really happened.
+
+Calibration of the winner (Neural network without ONI), by groups of days:
+0-10%: Days=16 Predicted=0.0869 Real=0.1875 Gap=0.1006
+10-20%: Days=149 Predicted=0.1556 Real=0.1611 Gap=0.0055
+20-30%: Days=115 Predicted=0.2431 Real=0.2696 Gap=0.0265
+30-40%: Days=72 Predicted=0.3485 Real=0.2778 Gap=0.0707
+40-50%: Days=88 Predicted=0.4470 Real=0.4545 Gap=0.0076
+50-60%: Days=78 Predicted=0.5512 Real=0.6795 Gap=0.1283
+60-70%: Days=111 Predicted=0.6534 Real=0.6847 Gap=0.0312
+70-80%: Days=179 Predicted=0.7512 Real=0.7989 Gap=0.0477
+80-90%: Days=265 Predicted=0.8548 Real=0.9019 Gap=0.0471
+90-100%: Days=372 Predicted=0.9393 Real=0.9785 Gap=0.0392
+Average gap: 0.0417
+Days it said 50% or more: it said 82.2% on average, and it rained on 87.1%
+Days it said less than 50%: it said 26.6% on average, and it rained on 26.8%
+
+How sure? Each comparison is repeated on 2000 resamples of whole months, with replacement:
+Neural network with ONI vs Logistic with ONI: score difference +2.08; Neural network with ONI scores higher in 82% of resamples
+Neural network without ONI vs Logistic without ONI: score difference +1.45; Neural network without ONI scores higher in 67% of resamples
+Logistic with ONI vs Logistic without ONI: score difference +0.33; Logistic with ONI scores higher in 64% of resamples
+Neural network with ONI vs Neural network without ONI: score difference +0.96; Neural network with ONI scores higher in 71% of resamples
+Neural network without ONI vs Reference 2: score difference +51.52; Neural network without ONI scores higher in 100% of resamples

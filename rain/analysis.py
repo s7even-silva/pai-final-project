@@ -4,7 +4,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 
-OPEN_TEST = False
+OPEN_TEST = True
 KEEP_BEST_ON_VALIDATION = True  # keep the parameters with the best validation score (False: those of the last step)
 CHECK_EVERY = 100  # how often training looks at the validation score
 
