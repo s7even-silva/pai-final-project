@@ -20,7 +20,13 @@ Tool: Claude Code (model Claude Opus 5.5, by Anthropic), in VS Code. These notes
 - Decided to keep the parameters with the best validation score, before opening the test set.
 - Decided to switch the data to ERA5 only, before opening the test set.
 - Asked to remove the `[AI]` marks from the code, because the git history already shows which parts they wrote: their Spanish code is commit `d43c112`.
-- Still to do: open the test set only once, choose between a PDF or an app, and make the writeup, the video and the thumbnail.
+- Opened the locked test set once, on 21-Dec-2026, by running the code with `OPEN_TEST = True`. The output is `rain/results.txt` (commit `4df1288`).
+- Decided what the calibration result means: the winner is slightly underconfident on rainy days (when it says rain is likely, it rains about 5 points more often), and part of the gap comes from the test years being rainier than validation.
+- Chose a PDF writeup instead of an app.
+- Recorded their screen while opening the locked test set and put the recording in `video/scenes/`. Asked the AI to rename it and keep it out of git.
+- Asked the AI to make the video script a bit more compact and meaningful, rather than very exact, so that it isn't too long with a closing line about the rain (it was raining while they worked on the project).
+- Asked the AI to make the commits for this part of the work itself, with no description.
+- Still to do: record the voice for the video (then Claude builds the video), and submit.
 
 ## What the AI did
 
@@ -41,3 +47,9 @@ Tool: Claude Code (model Claude Opus 5.5, by Anthropic), in VS Code. These notes
 - Found, before the test set was opened, that Open-Meteo's default model ("best match") mixes ERA5 (up to 2016) with ECMWF IFS (from 2017). In the downloaded file, days with rain drop from about 67% to 41–53% in exactly 2017, while ERA5 alone stays at 63–68%. The download command the AI gave did not ask for ERA5 only, although `rain/prediction.md` says the data is ERA5. That was the AI's mistake. After the student decided to switch, the AI downloaded the same query with ERA5 only (`models=era5`) on 21-Dec-2026, replaced `rain/tingo_maria.csv`, made the figures again and updated `SOURCES.md`. ERA5 arrives about 5 days late, so the data ends on 2026-12-15 and the locked test set has 1,445 days instead of 1,449.
 - Fixed three type warnings that VS Code showed in the AI's code. They didn't change any result.
 - Found that the neural network starts to memorize: its validation score peaks at about 2000–3000 steps and then goes down while the training score keeps going up.
+- Drafted the video script (`video/script.md`) from the test results, for the student to edit and record.
+- Drafted the 2-page writeup (`writeup/writeup.tex`, compiled to `writeup/writeup.pdf`) with the real results. A helper AI agent wrote the first draft, and Claude checked every number against `rain/results.txt`. The student gave their name and chose the calibration reading, and Claude put both in.
+- A helper AI agent made the thumbnail (`thumbnail/thumbnail.png`), the title, model and data slides (`video/scenes/*.png`, made by `video/make_cards.py`), and `video/make_video.py`, which puts the slides and figures together with the student's voice and changes scene at the pauses. Claude checked the pictures, and checked the thumbnail's calibration curve against `rain/results.txt`.
+- At the student's request, shortened the video script from about 132 to about 108 spoken words: fewer exact numbers, more of what each result means, and a closing line about the rain. It split the test scene in two, so that the student's screen recording, sped up, plays while they say they opened the test set. Renamed the recording to `video/scenes/05_test_run.mp4` and added it to `.gitignore`. Tested `video/make_video.py` with a made-up test sound (not a voice), outside the project.
+- Added the video script, the thumbnail and the video editing to the AI-use line of the writeup. To keep the writeup at 2 pages, it removed the paper's title from the ERA5 citation.
+- Made the commits for this part of the work, at the student's request.
