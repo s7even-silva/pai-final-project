@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=1.7cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,graphicx,amsmath}
+\usepackage[hidelinks]{hyperref}
+\usepackage[compact]{titlesec}
+\usepackage{enumitem}
+\usepackage{caption}
+\titlespacing*{\section}{0pt}{6pt}{2pt}
+\titleformat*{\section}{\large\bfseries}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{nosep,leftmargin=1.3em}
+\captionsetup{font=small,labelfont=bf,skip=2pt}
+\pagestyle{empty}
+
+\begin{document}
+
+{\LARGE\bfseries Will it rain tomorrow in Tingo Mar\'ia?}\par
+\vspace{2pt}
+Bryam Silva $\cdot$ Probability for AI, Fall 2026
+
+\section*{The question}
+Tingo Mar\'ia, my hometown, is a town in the Peruvian jungle (Hu\'anuco) where people plan farm work and travel around the rain. I asked: \emph{given today's weather, what is the probability that it rains tomorrow?} I also wanted to know if a small neural network beats a logistic regression at it. Before looking at any data, I wrote down five guesses:
+(1) it rains (1 mm or more) on 20\% of days, and I was 80\% sure the true value was between 10\% and 40\%;
+(2) P(rain tomorrow $\mid$ rain today) $=40\%$ and P(rain tomorrow $\mid$ dry today) $=10\%$, 60\% sure that neither was off by more than 10 points;
+(3) the network beats the logistic regression on the locked test set, 70\% sure;
+(4) the best model comes out overconfident, 50\% sure;
+(5) adding El Ni\~no improves the validation score, 90\% sure.
+
+\section*{The data}
+Daily weather for the grid point at Tingo Mar\'ia (lat $-9.25$, lon $-76.0$, 651 m) from the Open-Meteo Historical Weather API, model ERA5 only: rain, mean humidity, mean sea-level pressure, and maximum and minimum temperature, from 1980-01-01 to 2026-12-15 (17{,}151 days; ERA5 arrives about 5 days late, so the last days I asked for were empty). ERA5 is a reanalysis, a weather model corrected with observations, not a rain gauge in town. El Ni\~no comes from NOAA's Oceanic Ni\~no Index (ONI). Each day gets the ONI season centered two months earlier, the latest one already published. I left out 1940--1979, before satellites. Each example is a pair (today, tomorrow), split by tomorrow's date: training 1980--2018 (14{,}244 days), validation 2019--2022 (1{,}461) and locked test 2023--2026 (1{,}445).
+
+\section*{The model}
+\textbf{Story.} Tomorrow is rainy with probability $p$, a Bernoulli trial; $p$ depends on today. The inputs $x$ are: did it rain today (0/1), $\log(1+\text{mm of rain})$, humidity, pressure, maximum and minimum temperature, the ONI, and 12 month indicators (one starting level per month). The continuous inputs are standardized with the training mean and standard deviation.
+\begin{itemize}
+\item \textbf{Logistic regression:} $p=\sigma(w\cdot x)$, with 19 parameters (18 without the ONI).
+\item \textbf{Neural network:} $h=\tanh(W_1x+b_1)$ with 8 hidden neurons, then $p=\sigma(w_2\cdot h+b_2)$: 169 parameters (161 without the ONI). $\tanh$ is an S-shaped curve like $\sigma$, but from $-1$ to 1. The hidden layer lets the network learn combinations, like ``humid \emph{and} in March''.
+\item \textbf{Two baselines:} always 68.2\% (the share of rainy days in training), and ``did it rain today?'' (82.0\% if it rained today, 38.6\% if not).
+\end{itemize}
+\textbf{Parameters.} I found them by climbing the score, $\sum\log_{10}P(\text{what happened})$, on the training days with gradient steps (step size 0.5; up to 3{,}000 steps for the logistic regression and 5{,}000 for the network). Every 100 steps I checked the validation score and kept the parameters with the best one. This stops the network from memorizing the training days. The steps kept were 1{,}500 and 1{,}900 (logistic, with and without the ONI) and 2{,}600 and 5{,}000 (network). I fit each model with and without the ONI, so six models in all.
+
+\section*{The test}
+The validation score picked the winner: the network without the ONI (score $-277.9$, against $-280.6$ for the best logistic regression and $-337.8$ for ``did it rain today?''). Only then did I open the locked test set, 2023--2026, 1{,}445 days, once, on December 21, 2026, and score all six models. To read a score, I use $10^{\text{score per day}}$: the average (geometric mean) probability a model gave to what really happened.
+
+\section*{Results}
+On the test set it rained on 68.7\% of days. Average probability given to what happened: network 66.6\% (66.7\% with the ONI), logistic regression 66.4\% (66.5\%), ``did it rain today?'' 61.3\%, ``always 68.2\%'' 53.7\%. The network beat the logistic regression in both versions, by $+1.45$ (without the ONI) and $+2.08$ (with it) in score. Apart from the month levels, the biggest logistic-regression weights were ``rained today'' ($+0.66$), pressure ($-0.53$), amount of rain ($+0.51$) and humidity ($+0.50$); the ONI had $-0.14$.
+
+\textbf{Calibration of the winner on the test.} On the days it said 50\% or more, it said 82\% on average and it rained on 87\%; on the other days it said 27\% and it rained on 27\%. Average gap 0.042 (0.013 on validation). I read this as slightly underconfident on rainy days: when the model says rain is likely, it rains about 5 points more often than it says, and on the drier days it is right. Part of the gap comes from the test years being rainier (68.7\%) than validation (65.2\%).
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.495\textwidth]{../rain/figures/6_scores_test.png}\hfill
+\includegraphics[width=0.495\textwidth]{../rain/figures/7_calibration_test.png}
+\caption{Locked test set, 2023--2026. \emph{Left:} both networks and both logistic regressions beat the two baselines by far, but differ from each other by only 0.1--0.3 points. \emph{Right:} the winner's predicted probability against how often it rained; dots above the dashed line mean it rained more often than the model said.}
+\end{figure}
+
+\section*{How sure are you?}
+To see how much the comparisons depend on luck, I repeated each one on 2{,}000 resamples of whole months, drawn with replacement. I used months rather than days because rainy and dry days come in streaks. The networks beat ``did it rain today?'' in 100\% of resamples, so I'm sure they help. The network beat the logistic regression in only 67\% (without the ONI) and 82\% (with it) of resamples, so I'm only somewhat sure the network is better, and the edge is small.
+
+\textbf{My guesses.} (1) Wrong: it rains on 68.2\% of training days and 68.7\% of test days, far outside my 10--40\%. (2) Wrong on both: 82.0\% and 38.6\%, not 40\% and 10\%. (3) Right: the network beat the logistic regression on the test, but not by much. (4) Wrong: the winner was not overconfident; on high-probability days it rained more often than it said. (5) Wrong: on validation the ONI added $+0.20$ to the logistic regression (better in only 60\% of resamples) and $-0.98$ to the network.
+
+\textbf{What didn't work.} My first download used Open-Meteo's default model, which mixes ERA5 (up to 2016) with ECMWF IFS (from 2017). In that file the share of rainy days fell from about 67\% to 41--53\% exactly in 2017, an artifact of the model change, not the climate. Trained on the old years, the winning model said rain too often in validation: on the days it said 50\% or more, it said 79\% and it rained on 65\% (average gap 0.11). I found this before opening the test set, and switched to ERA5 only. With the first file, the network's validation score also peaked after about 2{,}000--3{,}000 steps and then fell while the training score kept rising, which is why I keep the best validation parameters. El Ni\~no barely mattered for tomorrow's rain.
+
+\textbf{What would change my mind.} ERA5 is a 25 km model grid. If records from a rain gauge in Tingo Mar\'ia showed a very different share of rainy days, my answer would describe the model's rain more than the town's.
+
+\section*{Sources}
+\begin{itemize}
+\item Open-Meteo Historical Weather API (\url{https://open-meteo.com}), \texttt{models=era5}, CC BY 4.0. ERA5: Hersbach et al. (2020), \emph{Q.\ J.\ R.\ Meteorol.\ Soc.} 146:1999--2049, doi:10.1002/qj.3803.
+\item NOAA Climate Prediction Center, Oceanic Ni\~no Index (\url{https://www.cpc.ncep.noaa.gov/data/indices/oni.ascii.txt}), public domain.
+\item AI use: Claude Code (Claude Opus 5.5) suggested project ideas, wrote a step-by-step coding guide, added code for checks and figures, translated the project into English, drafted this writeup and the video script, made the thumbnail and slides, and edited the video. I chose the question from its ideas, wrote the analysis code, and made the decisions: my guesses, the data choices, the models and when to open the test set.
+\end{itemize}
+
+\end{document}
