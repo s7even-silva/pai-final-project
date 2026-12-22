@@ -18,6 +18,7 @@ Tool: Claude Code (model Claude Opus 5.5, by Anthropic), in VS Code. These notes
 - Decided to write the analysis code themselves, and wrote it, in Spanish: `lluvia/analisis.py` (now `rain/analysis.py`), following `rain/GUIDE.md`. Ran it with the test set locked (`OPEN_TEST = False`).
 - Asked the AI to add to their code the extra outputs and figures it needed, and to translate the whole project into English, code included, because the course is in English. Asked to commit their Spanish code first (commit `d43c112`) and the translation after.
 - Decided to keep the parameters with the best validation score, before opening the test set.
+- Decided to switch the data to ERA5 only, before opening the test set.
 - Asked to remove the `[AI]` marks from the code, because the git history already shows which parts they wrote: their Spanish code is commit `d43c112`.
 - Still to do: open the test set only once, choose between a PDF or an app, and make the writeup, the video and the thumbnail.
 
@@ -37,6 +38,6 @@ Tool: Claude Code (model Claude Opus 5.5, by Anthropic), in VS Code. These notes
   - Empty last days in the data are skipped.
   - 7 figures at 1920×1080, for the video and the writeup.
   - Claude ran it with the test set still locked.
-- Found, before the test set was opened, that Open-Meteo's default model ("best match") mixes ERA5 (up to 2016) with ECMWF IFS (from 2017). In the downloaded file, days with rain drop from about 67% to 41–53% in exactly 2017, while ERA5 alone stays at 63–68%. The download command the AI gave did not ask for ERA5 only, although `rain/prediction.md` says the data is ERA5. That was the AI's mistake.
+- Found, before the test set was opened, that Open-Meteo's default model ("best match") mixes ERA5 (up to 2016) with ECMWF IFS (from 2017). In the downloaded file, days with rain drop from about 67% to 41–53% in exactly 2017, while ERA5 alone stays at 63–68%. The download command the AI gave did not ask for ERA5 only, although `rain/prediction.md` says the data is ERA5. That was the AI's mistake. After the student decided to switch, the AI downloaded the same query with ERA5 only (`models=era5`) on 21-Dec-2026, replaced `rain/tingo_maria.csv`, made the figures again and updated `SOURCES.md`. ERA5 arrives about 5 days late, so the data ends on 2026-12-15 and the locked test set has 1,445 days instead of 1,449.
 - Fixed three type warnings that VS Code showed in the AI's code. They didn't change any result.
 - Found that the neural network starts to memorize: its validation score peaks at about 2000–3000 steps and then goes down while the training score keeps going up.
