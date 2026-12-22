@@ -26,6 +26,7 @@ Tool: Claude Code (model Claude Opus 5.5, by Anthropic), in VS Code. These notes
 - Recorded their screen while opening the locked test set and put the recording in `video/scenes/`. Asked the AI to rename it and keep it out of git.
 - Asked the AI to make the video script a bit more compact and meaningful, rather than very exact, so that it isn't too long with a closing line about the rain (it was raining while they worked on the project).
 - Asked the AI to make the commits for this part of the work itself, with no description.
+- Asked the AI to improve the look of the video's pictures with design skills: minimalist and elegant, but still showing all the needed information, with the palette chosen by the AI.
 - Still to do: record the voice for the video (then Claude builds the video), and submit.
 
 ## What the AI did
@@ -53,3 +54,9 @@ Tool: Claude Code (model Claude Opus 5.5, by Anthropic), in VS Code. These notes
 - At the student's request, shortened the video script from about 132 to about 108 spoken words: fewer exact numbers, more of what each result means, and a closing line about the rain. It split the test scene in two, so that the student's screen recording, sped up, plays while they say they opened the test set. Renamed the recording to `video/scenes/05_test_run.mp4` and added it to `.gitignore`. Tested `video/make_video.py` with a made-up test sound (not a voice), outside the project.
 - Added the video script, the thumbnail and the video editing to the AI-use line of the writeup. To keep the writeup at 2 pages, it removed the paper's title from the ERA5 citation.
 - Made the commits for this part of the work, at the student's request.
+- At the student's request, gave all the figures, the slides and the thumbnail one look, using the dataviz and Impeccable design skills:
+  - a light warm background, the Lato font, and dark text;
+  - blue for the data and the models, amber for the student's guesses, and gray for everything else;
+  - the blue and amber pair passed the dataviz skill's color-blindness check;
+  - every title now says what its figure shows, and the guesses figure is now a dot chart.
+- Only the drawing code changed. Claude ran `rain/analysis.py` again to redraw the figures, and the models and numbers did not change: the output is identical to `rain/results.txt` (checked with diff). The writeup uses the new figures.

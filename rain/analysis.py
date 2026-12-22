@@ -13,12 +13,35 @@ GUESS_RAINY_SHARE, GUESS_IF_RAINED, GUESS_IF_DRY = 0.20, 0.40, 0.10
 
 os.makedirs("rain/figures", exist_ok=True)
 
-# Every figure is 1920x1080 (16:9) with big text, so it fits the video as it is
-plt.rcParams.update({"figure.figsize": (12, 6.75), "savefig.dpi": 160, "font.size": 17})
+# Every figure is 1920x1080 (16:9) with big text, so it fits the video as it is.
+# One look for all of them: a light surface, ink text, blue for the data and the models, amber for my guesses.
+SURFACE, INK, INK_2, GRID, RULE = "#f8f7f4", "#16181d", "#5e636e", "#e4e2dc", "#c9c6be"
+BLUE, AMBER, GRAY = "#2563c9", "#c8641e", "#9aa0a8"
+plt.rcParams.update({
+    "figure.figsize": (12, 6.75), "savefig.dpi": 160, "font.family": ["Lato", "DejaVu Sans"], "font.size": 16,
+    "figure.facecolor": SURFACE, "axes.facecolor": SURFACE, "savefig.facecolor": SURFACE,
+    "text.color": INK, "axes.labelcolor": INK_2, "xtick.color": INK_2, "ytick.color": INK_2,
+    "xtick.labelsize": 15, "ytick.labelsize": 15, "axes.labelsize": 16, "axes.labelpad": 10,
+    "axes.edgecolor": RULE, "axes.linewidth": 1.2, "axes.spines.top": False, "axes.spines.right": False,
+    "axes.spines.left": False, "axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True,
+    "grid.color": GRID, "grid.linewidth": 1.2, "xtick.major.size": 0, "ytick.major.size": 0,
+    "xtick.major.pad": 8, "ytick.major.pad": 10, "lines.linewidth": 3.5, "lines.solid_capstyle": "round",
+    "legend.frameon": False, "legend.fontsize": 15,
+    "axes.titlesize": 18, "axes.titleweight": "semibold", "axes.titlelocation": "left", "axes.titlepad": 14,
+})
 
 
-def save(name):
-    plt.tight_layout()
+def header(title, subtitle):  # the title says what the figure shows; the subtitle says where the numbers come from
+    plt.gcf().text(0.05, 0.945, title, fontsize=27, fontweight="semibold", va="top")
+    plt.gcf().text(0.05, 0.87, subtitle, fontsize=16, color=INK_2, va="top")
+
+
+def percent(axis):
+    axis.set_major_formatter(lambda v, _: f"{v:.0f}%")
+
+
+def save(name, left=0.08, right=0.96, bottom=0.13, top=0.77, **space):
+    plt.subplots_adjust(left=left, right=right, bottom=bottom, top=top, **space)
     plt.savefig("rain/figures/" + name)
     plt.close("all")
 
@@ -194,45 +217,57 @@ print(f"\nGuesses: {GUESS_RAINY_SHARE:.0%} of days with rain (80% sure: 10%-40%)
       f"{GUESS_IF_RAINED:.0%} if it rained today, {GUESS_IF_DRY:.0%} if dry today")
 print(f"Training data: {rain_average:.1%}, {p_if_rained:.1%} and {p_if_dry:.1%}")
 
-x = np.arange(3)
-bars_guess = plt.bar(x - 0.2, [100 * GUESS_RAINY_SHARE, 100 * GUESS_IF_RAINED, 100 * GUESS_IF_DRY],
-                     0.4, label="My guess, before the data", color="tab:gray")
-bars_data = plt.bar(x + 0.2, [100 * rain_average, 100 * p_if_rained, 100 * p_if_dry],
-                    0.4, label="Data, 1980-2018", color="tab:blue")
-plt.bar_label(bars_guess, fmt="%.0f%%")
-plt.bar_label(bars_data, fmt="%.0f%%")
-plt.xticks(x, ["Days with rain", "Rain tomorrow\nif it rained today", "Rain tomorrow\nif dry today"])
-plt.ylabel("Percent")
-plt.ylim(0, 100)
-plt.legend(loc="upper right")
-plt.title("My guesses against the training data")
-save("1_guess_vs_data.png")
+fig, ax = plt.subplots()
+rows = np.arange(3)[::-1]
+guesses = [100 * GUESS_RAINY_SHARE, 100 * GUESS_IF_RAINED, 100 * GUESS_IF_DRY]
+truths = [100 * rain_average, 100 * p_if_rained, 100 * p_if_dry]
+ax.hlines(rows, guesses, truths, color=RULE, linewidth=4, zorder=1)
+for values, color, label in ((guesses, AMBER, "My guess, written before the data"),
+                             (truths, BLUE, "Training data, 1980–2018")):
+    ax.scatter(values, rows, s=380, color=color, edgecolor=SURFACE, linewidth=3, zorder=3, label=label)
+    for row, value in zip(rows, values):
+        ax.annotate(f"{value:.0f}%", (value, row), xytext=(0, 21), textcoords="offset points", ha="center",
+                    fontsize=18, fontweight="semibold" if color == BLUE else "normal", color=INK if color == BLUE else INK_2)
+ax.set(xlim=(0, 100), ylim=(-0.6, 2.7), yticks=rows)
+ax.set_yticklabels(["Days with rain", "Rain tomorrow,\nif it rained today", "Rain tomorrow,\nif today was dry"],
+                   fontsize=17, color=INK)
+percent(ax.xaxis)
+ax.grid(axis="x")
+ax.grid(axis="y", visible=False)
+ax.spines["bottom"].set_visible(False)
+ax.legend(loc="lower right", bbox_to_anchor=(1, 1.02), ncols=2, columnspacing=2, handletextpad=0.2)
+header("It rains far more often than I guessed", "My three guesses against the training years, as a share of days")
+save("1_guess_vs_data.png", left=0.22, top=0.72)
 
 # Share of days with rain per year (the test years appear only once the test is open)
 shown = d[d["date"] < ("2026-12-20" if OPEN_TEST else "2023-01-01")]
 per_year = (shown["rain"] >= 1).groupby(shown["date"].dt.year).mean() * 100
-period_color = {"Training": "tab:blue", "Validation": "tab:orange", "Test": "tab:red"}
-year_period = ["Training" if yr <= 2018 else "Validation" if yr <= 2022 else "Test" for yr in per_year.index]
-plt.bar(per_year.index, per_year.to_numpy(), color=[period_color[p] for p in year_period])
-for period in dict.fromkeys(year_period):
-    plt.bar(0, 0, color=period_color[period], label=period)  # legend entries only
-plt.xlim(per_year.index.min() - 1, per_year.index.max() + 1)
-plt.ylim(0, 100)
-plt.ylabel("% of days with rain (1 mm or more)")
-plt.title("Days with rain per year in Tingo María")
-plt.legend(loc="lower left")
-save("2_rainy_days_per_year.png")
+fig, ax = plt.subplots()
+for start, end, period in ((1979.5, 2018.5, "Training"), (2018.5, 2022.5, "Validation"), (2022.5, 2026.5, "Test")):
+    if per_year.index.max() > start:
+        if period != "Training":
+            ax.axvspan(start, end, color=GRID, alpha=0.55 if period == "Validation" else 1, linewidth=0)
+        ax.text((start + end) / 2, 97, period, ha="center", va="top", fontsize=15, color=INK_2)
+ax.plot(per_year.index, per_year.to_numpy(), "-o", color=BLUE, linewidth=3,
+        markersize=8, markeredgecolor=SURFACE, markeredgewidth=2)
+ax.set(xlim=(per_year.index.min() - 1, per_year.index.max() + 1), ylim=(0, 100))
+percent(ax.yaxis)
+header("Days with rain per year in Tingo María", "Share of days with 1 mm of rain or more, ERA5 reanalysis")
+save("2_rainy_days_per_year.png", left=0.07)
 
 # Does El Niño change the chance of rain? (training years)
 phase = pd.cut(d.loc[training, "oni"], [-np.inf, -0.5, 0.5, np.inf],
                labels=["La Niña\n(ONI ≤ −0.5)", "Neutral", "El Niño\n(ONI > 0.5)"])
 by_phase = d.loc[training, "y"].groupby(phase, observed=False).agg(["mean", "size"])
-bars = plt.bar(by_phase.index.astype(str), 100 * by_phase["mean"], color=["tab:blue", "tab:gray", "tab:red"])
-plt.bar_label(bars, labels=[f"{m:.0%}\n({n} days)" for m, n in zip(by_phase["mean"], by_phase["size"])])
-plt.ylim(0, 100)
-plt.ylabel("% of days followed by rain")
-plt.title("Rain tomorrow by El Niño phase, 1980-2018")
-save("5_el_nino.png")
+fig, ax = plt.subplots()
+bars = ax.bar([f"{name}\n{n:,} days" for name, n in zip(by_phase.index.astype(str), by_phase["size"])],
+              100 * by_phase["mean"], width=0.22, color=BLUE)
+ax.bar_label(bars, labels=[f"{m:.0%}" for m in by_phase["mean"]], padding=8, fontsize=18, fontweight="semibold")
+ax.tick_params(axis="x", labelsize=16, labelcolor=INK)
+ax.set_ylim(0, 100)
+percent(ax.yaxis)
+header("Rain tomorrow by El Niño phase", "Share of days followed by rain, training years 1980–2018")
+save("5_el_nino.png", left=0.07, bottom=0.17)
 
 # Step 6
 def train_logistic(X, y, X_val, y_val, name, steps=3000, lr=0.5):
@@ -288,13 +323,24 @@ weights = sorted(
 # Months in gray, the other inputs colored by sign
 names = [x[0] for x in weights[::-1]]
 values = [x[1] for x in weights[::-1]]
-plt.barh(names, values, color=["lightgray" if n.startswith("month_") else "tab:blue" if v > 0 else "tab:red"
-                               for n, v in zip(names, values)])
-plt.axvline(0, color="black", linewidth=0.8)
-plt.yticks(fontsize=12)
-plt.xlabel("Weight (positive = more chance of rain tomorrow; inputs are standardized)")
-plt.title("What the logistic regression learned")
-save("3_logistic_weights.png")
+MONTHS = ["January", "February", "March", "April", "May", "June",
+          "July", "August", "September", "October", "November", "December"]
+PRETTY = {"rained_today": "Rained today (yes/no)", "rain_today": "Rain today (amount)", "humidity": "Humidity",
+          "pressure": "Pressure", "tmax": "Max temperature", "tmin": "Min temperature", "oni": "El Niño (ONI)"}
+fig, ax = plt.subplots()
+bars = ax.barh([MONTHS[int(n[6:]) - 1] if n.startswith("month_") else PRETTY[n] for n in names], values, height=0.62,
+               color=[RULE if n.startswith("month_") else BLUE if v > 0 else AMBER for n, v in zip(names, values)])
+ax.bar_label(bars, labels=["" if n.startswith("month_") else f"{v:+.2f}".replace("-", "−") for n, v in zip(names, values)],
+             padding=6, fontsize=13, color=INK)
+ax.axvline(0, color=RULE, linewidth=1.2)
+ax.tick_params(axis="y", labelsize=13, labelcolor=INK)
+ax.grid(axis="x")
+ax.grid(axis="y", visible=False)
+ax.spines["bottom"].set_visible(False)
+ax.set_xlabel("Weight of the input (inputs are standardized)")
+header("What the logistic regression learned",
+       "Blue: more chance of rain tomorrow · amber: less · gray: months, the starting level of each month")
+save("3_logistic_weights.png", left=0.2, bottom=0.11, top=0.79)
 
 # Step 7
 def train_network(X, y, X_val, y_val, name, steps=5000, lr=0.5):
@@ -412,7 +458,7 @@ def compute_average_gap(y, p, show=True):  # show=False prints nothing
     return np.average(gaps, weights=counts)
 
 
-def calibration_plot(y, p, title, file_name):
+def calibration_plot(y, p, subtitle, file_name):
     groups = np.minimum((p * 10).astype(int), 9)
 
     predicted = []
@@ -427,16 +473,29 @@ def calibration_plot(y, p, title, file_name):
 
     # 16:9, with a second panel that counts the days in each group
     fig, (ax1, ax2) = plt.subplots(1, 2)
-    ax1.plot([0, 1], [0, 1], "--", color="gray", label="Calibrated")
-    ax1.plot(predicted, real, "o-", label="Model")
-    ax1.set(xlabel="Predicted probability of rain", ylabel="Share of days it rained", xlim=(0, 1), ylim=(0, 1))
+    ax1.plot([0, 100], [0, 100], color=INK_2, linewidth=1.5, linestyle=(0, (6, 4)))
+    ax1.text(80, 72, "calibrated", rotation=45, ha="center", va="center", fontsize=14, color=INK_2)
+    ax1.plot(100 * np.array(predicted), 100 * np.array(real), "-o", color=BLUE,
+             markersize=11, markeredgecolor=SURFACE, markeredgewidth=2.5)
+    ax1.text(3, 97, "Above the line, it rained\nmore often than it said", va="top", fontsize=14, color=INK_2)
+    high = p >= 0.5
+    summary = [f"{label}: said {p[mask].mean():.0%}, rained {y[mask].mean():.0%}"
+               for label, mask in (("50% or more", high), ("Under 50%", ~high)) if mask.any()]
+    ax1.text(97, 3, "\n".join(summary), ha="right", va="bottom", fontsize=14, color=INK, linespacing=1.5)
+    ax1.set(xlim=(0, 100), ylim=(0, 100), xlabel="The model said", ylabel="It rained")
     ax1.set_aspect("equal")
-    ax1.grid(alpha=0.3)
-    ax1.legend(loc="upper left")
-    ax2.bar(np.arange(10) * 10 + 5, np.bincount(groups, minlength=10), width=9, color="tab:gray")
-    ax2.set(xlabel="Predicted probability of rain (%)", ylabel="Number of days", xlim=(0, 100))
-    fig.suptitle(title)
-    save(file_name)
+    ax1.set_anchor("W")
+    ax1.grid(axis="both")
+    ax1.spines["bottom"].set_visible(False)
+    ax1.set_title("How often it rained")
+    ax2.bar(np.arange(10) * 10 + 5, np.bincount(groups, minlength=10), width=7.5, color=GRAY)
+    ax2.set(xlim=(0, 100), xlabel="The model said", ylabel="Days")
+    ax2.set_title("How many days got each forecast")
+    for axis in (ax1.xaxis, ax1.yaxis, ax2.xaxis):
+        percent(axis)
+    header("When it says 80%, does it rain 80% of the time?",
+           f"{subtitle} · average gap {compute_average_gap(y, p, show=False):.3f}")
+    save(file_name, left=0.1, right=0.97, top=0.71, wspace=0.2)
 
 
 # One report for validation and for the test. The test uses exactly the same code,
@@ -509,15 +568,22 @@ def evaluate(part, title, tag):
               f"{a} scores higher in {month_bootstrap(diff, months):.0%} of resamples")
 
     probs = report["Avg. prob. of what happened"].iloc[::-1] * 100
-    bars = plt.barh([LABELS.get(str(name), str(name)) for name in probs.index], probs.to_numpy(),
-                    color=["tab:green" if name == winner else "tab:gray" for name in probs.index])
-    plt.bar_label(bars, fmt="%.1f%%")
-    plt.xlim(0, 100)
-    plt.xlabel("Average probability given to what really happened (%)\n= 10^(score per day); higher is better")
-    plt.title(f"Which model predicts best? {title}, {n} days")
-    save(f"6_scores_{tag}.png")
+    fig, ax = plt.subplots()
+    bars = ax.barh([LABELS.get(str(name), str(name)) for name in probs.index], probs.to_numpy(), height=0.44,
+                   color=[BLUE if name == winner else GRAY for name in probs.index])
+    ax.bar_label(bars, fmt="%.1f%%", padding=10, fontsize=17, fontweight="semibold")
+    ax.set_xlim(0, 100)
+    percent(ax.xaxis)
+    ax.tick_params(axis="y", labelsize=17, labelcolor=INK)
+    ax.grid(axis="x")
+    ax.grid(axis="y", visible=False)
+    ax.spines["bottom"].set_visible(False)
+    ax.set_xlabel("Average probability given to what really happened = 10^(score per day)")
+    header("Which model gives the most probability to what happened?",
+           f"{title.replace('-', '–')} · {n:,} days · higher is better · blue: the model picked on validation")
+    save(f"6_scores_{tag}.png", left=0.27)
 
-    calibration_plot(y, p_winner, f"Is the winner calibrated? {winner}, {title}", f"7_calibration_{tag}.png")
+    calibration_plot(y, p_winner, f"{winner} · {title.replace('-', '–')}", f"7_calibration_{tag}.png")
 
 
 evaluate(val, "Validation 2019-2022", "validation")
@@ -525,18 +591,25 @@ evaluate(val, "Validation 2019-2022", "validation")
 # How the models learned: score per day while climbing, for the winner's inputs
 with_oni = "with ONI" in winner
 fig, (ax_train, ax_val) = plt.subplots(1, 2)
-for label, curve in (("Logistic", curve_log_oni if with_oni else curve_log_without),
-                     ("Neural network", curve_net_oni if with_oni else curve_net_without)):
+for label, color, curve in (("Logistic regression", GRAY, curve_log_oni if with_oni else curve_log_without),
+                            ("Neural network", BLUE, curve_net_oni if with_oni else curve_net_without)):
     steps, s_train, s_val = np.array(curve).T
-    ax_train.plot(steps, s_train, label=label)
-    line, = ax_val.plot(steps, s_val, label=label)
+    ax_train.plot(steps, s_train, color=color, label=label)
+    ax_val.plot(steps, s_val, color=color)
     kept = int(np.argmax(s_val)) if KEEP_BEST_ON_VALIDATION else len(steps) - 1
-    ax_val.plot(steps[kept], s_val[kept], "o", color=line.get_color())
-ax_train.set(title="Training", xlabel="Step", ylabel="Score per day")
-ax_val.set(title="Validation (dot = parameters kept)", xlabel="Step")
-ax_train.legend()
-fig.suptitle(f"Climbing the score, {'with' if with_oni else 'without'} ONI")
-save("4_learning_curves.png")
+    ax_val.plot(steps[kept], s_val[kept], "o", color=color, markersize=14, markeredgecolor=SURFACE, markeredgewidth=3)
+    ax_val.annotate(f"kept: step {steps[kept]:,.0f}", (steps[kept], s_val[kept]),
+                    xytext=(0, 16) if color == BLUE else (0, -34), textcoords="offset points",
+                    ha="right" if kept == len(steps) - 1 else "center", fontsize=14, color=INK)
+for ax, name in ((ax_train, "Training"), (ax_val, "Validation")):
+    ax.set(title=name, xlabel="Step")
+    ax.xaxis.set_major_formatter(lambda v, _: f"{v:,.0f}")
+    ax.yaxis.set_major_formatter(lambda v, _: f"{v:.3f}")
+ax_train.set_ylabel("Score per day")
+ax_train.legend(loc="lower right")
+header("Both models climb the score; I kept each at its validation peak",
+       f"Score per day = log10 likelihood / days, {'with' if with_oni else 'without'} El Niño · higher is better")
+save("4_learning_curves.png", left=0.1, top=0.71, wspace=0.22)
 
 if OPEN_TEST:
     test_df = d.loc[test].copy()

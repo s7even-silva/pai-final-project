@@ -1,4 +1,4 @@
-# Makes the thumbnail and the video's title, models and sources cards.
+# Makes the thumbnail and the video's title, models and data cards, in the same look as the figures.
 # Run from the project folder: python3 video/make_cards.py
 import random
 import re
@@ -8,12 +8,14 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib.patches import Ellipse, FancyBboxPatch
+from matplotlib.patches import FancyBboxPatch
 
 ROOT = Path(__file__).resolve().parent.parent
 SCENES = ROOT / "video" / "scenes"
 SCENES.mkdir(parents=True, exist_ok=True)
-NAVY, SKY, YELLOW, LIGHT = "#1f2a44", "#75cefa", "#ffd166", "#c8d3e6"
+SURFACE, INK, INK_2, GRID, RULE, BLUE = "#f8f7f4", "#16181d", "#5e636e", "#e4e2dc", "#c9c6be", "#2563c9"  # as in rain/analysis.py
+plt.rcParams.update({"font.family": ["Lato", "DejaVu Sans"], "text.color": INK, "mathtext.fontset": "custom",
+                     "mathtext.rm": "Lato", "mathtext.it": "Lato:italic", "mathtext.bf": "Lato:bold"})
 
 
 def test_calibration():
@@ -26,100 +28,122 @@ def test_calibration():
 
 
 def thumbnail():
-    fig = plt.figure(figsize=(12.8, 7.2), dpi=100, facecolor=NAVY)  # 1280x720
+    fig = plt.figure(figsize=(12.8, 7.2), dpi=100, facecolor=SURFACE)  # 1280x720
     px = lambda x, y_from_top: (x / 1280, 1 - y_from_top / 720)
-    fig.text(*px(104, 150), "Probability for AI · final project", color=LIGHT, fontsize=19)
-    fig.text(*px(104, 300), "Will it rain", color="white", fontsize=60, fontweight="bold")
-    fig.text(*px(104, 400), "tomorrow?", color="white", fontsize=60, fontweight="bold")
-    fig.text(*px(104, 470), "Tingo María, Peru", color=SKY, fontsize=25)
-    fig.text(*px(104, 530), "Logistic regression vs a neural network", color=LIGHT, fontsize=19)
+    fig.text(*px(96, 262), "Will it rain", fontsize=64, fontweight="semibold")
+    fig.text(*px(96, 358), "tomorrow?", fontsize=64, fontweight="semibold")
+    fig.text(*px(96, 432), "Tingo María, Peru", fontsize=28, fontweight="semibold", color=BLUE)
+    fig.text(*px(96, 480), "Logistic regression vs. a small neural network", fontsize=19, color=INK_2)
 
     predicted, real = test_calibration()
-    ax = fig.add_axes((760 / 1280, 1 - 520 / 720, 360 / 1280, 360 / 720), facecolor=NAVY)
-    ax.plot([0, 100], [0, 100], "--", color="#9aa4b8", linewidth=3)
-    ax.plot([100 * p for p in predicted], [100 * r for r in real], "o-", color=YELLOW, linewidth=5, markersize=11)
+    ax = fig.add_axes((800 / 1280, 1 - 520 / 720, 340 / 1280, 340 / 720), facecolor=SURFACE)
+    ax.plot([0, 100], [0, 100], color=INK_2, linewidth=1.5, linestyle=(0, (6, 4)))
+    ax.plot([100 * p for p in predicted], [100 * r for r in real], "-o", color=BLUE, linewidth=4,
+            markersize=10, markeredgecolor=SURFACE, markeredgewidth=2.5)
     ax.set(xlim=(0, 100), ylim=(0, 100), xticks=[0, 50, 100], yticks=[0, 50, 100])
-    ax.set_xlabel("Model said (%)", color=LIGHT, fontsize=15)
-    ax.set_ylabel("It rained (%)", color=LIGHT, fontsize=15)
-    ax.set_title("Locked test set, 2023-2026", color=LIGHT, fontsize=15)
-    ax.tick_params(colors=LIGHT, labelsize=13)
+    ax.grid(color=GRID, linewidth=1.2)
+    ax.set_axisbelow(True)
     for spine in ax.spines.values():
-        spine.set_color(LIGHT)
-    fig.savefig(ROOT / "thumbnail" / "thumbnail.png", facecolor=NAVY)
+        spine.set_visible(False)
+    ax.tick_params(length=0, colors=INK_2, labelsize=13, pad=6)
+    ax.set_xlabel("The model said (%)", color=INK_2, fontsize=14)
+    ax.set_ylabel("It rained (%)", color=INK_2, fontsize=14)
+    ax.set_title("Locked test, 2023–2026", fontsize=15, fontweight="semibold", loc="left", pad=12)
+    fig.savefig(ROOT / "thumbnail" / "thumbnail.png", facecolor=SURFACE)
     plt.close(fig)
 
 
-def card(dark=True):
-    fig = plt.figure(figsize=(12, 6.75), dpi=160, facecolor=NAVY if dark else "white")  # 1920x1080
+def card():
+    fig = plt.figure(figsize=(12, 6.75), dpi=160, facecolor=SURFACE)  # 1920x1080
     ax = fig.add_axes((0, 0, 1, 1))
     ax.set(xlim=(0, 1), ylim=(0, 1))
     ax.axis("off")
     return fig, ax
 
 
+def rain(ax, seed, n, x0, x1, y0, y1):
+    """Thin slanted strokes, the only decoration."""
+    rng = random.Random(seed)
+    for _ in range(n):
+        x, y, length = rng.uniform(x0, x1), rng.uniform(y0, y1), rng.uniform(50, 130)  # length in pixels
+        ax.plot([x, x - length * 0.26 / 1920], [y, y - length * 0.97 / 1080], color=BLUE,
+                alpha=rng.uniform(0.18, 0.5), linewidth=2.2, solid_capstyle="round")
+
+
 def title_card():
     fig, ax = card()
-    rng = random.Random(3)
-    for _ in range(40):  # a few raindrops
-        x, y = rng.uniform(0.55, 0.97), rng.uniform(0.70, 0.95)
-        ax.plot([x, x - 0.012], [y, y - 0.05], color=SKY, alpha=0.45, linewidth=3, solid_capstyle="round")
-    ax.text(0.07, 0.52, "Will it rain tomorrow\nin Tingo María?", color="white", fontsize=50,
-            fontweight="bold", va="center", linespacing=1.15)
-    ax.text(0.07, 0.25, "Probability for AI · final project", color=SKY, fontsize=24)
-    fig.savefig(SCENES / "01_title.png", facecolor=NAVY)
+    rain(ax, 7, 48, 0.62, 0.95, 0.16, 0.9)
+    for y, line, color in ((0.70, "Will it rain", INK), (0.565, "tomorrow in", INK), (0.43, "Tingo María?", BLUE)):
+        ax.text(0.07, y, line, fontsize=60, fontweight="semibold", color=color, va="center")
+    ax.text(0.07, 0.25, "Probability for AI · final project", fontsize=22, color=INK_2, va="center")
+    fig.savefig(SCENES / "01_title.png", facecolor=SURFACE)
     plt.close(fig)
 
 
-def box(ax, x, y, w, h, color):
-    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.012,rounding_size=0.02",
-                                facecolor=color, edgecolor="#3a4a6b", linewidth=2))
+def block(ax, x, y, w, h, color="#ffffff", edge=RULE, rounding=0.02):
+    ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle=f"round,pad=0,rounding_size={rounding}",
+                                mutation_aspect=16 / 9, facecolor=color, edgecolor=edge, linewidth=1.5))
 
 
 def arrow(ax, start, end):
-    ax.annotate("", xy=end, xytext=start, arrowprops=dict(arrowstyle="-|>", color="#3a4a6b", lw=3, mutation_scale=28))
+    ax.annotate("", xy=end, xytext=start,
+                arrowprops=dict(arrowstyle="-|>", color=INK_2, lw=1.8, mutation_scale=20, shrinkA=0, shrinkB=0))
 
 
 def models_card():
-    fig, ax = card(dark=False)
-    ax.text(0.5, 0.92, "Two models, the same inputs", ha="center", fontsize=30, fontweight="bold", color=NAVY)
+    fig, ax = card()
+    ax.text(0.05, 0.945, "Two models, the same inputs", fontsize=27, fontweight="semibold", va="top")
+    ax.text(0.05, 0.87, "Rain tomorrow (1 mm or more) is a yes/no outcome. Each model turns today into its probability.",
+            fontsize=16, color=INK_2, va="top")
 
-    box(ax, 0.03, 0.10, 0.29, 0.70, "#eef3fb")
-    ax.text(0.175, 0.74, "Today", ha="center", fontsize=24, fontweight="bold", color=NAVY)
-    inputs = ["did it rain? (≥ 1 mm)", "how much it rained", "humidity", "pressure",
-              "max and min temperature", "month (12 inputs)", "El Niño (ONI)"]
+    ax.text(0.05, 0.705, "Today", fontsize=19, fontweight="semibold", va="center")
+    ax.plot([0.05, 0.29], [0.665, 0.665], color=RULE, linewidth=1.5)
+    inputs = ["Did it rain? (1 mm or more)", "How much it rained", "Humidity", "Pressure",
+              "Max and min temperature", "Month (12 inputs)", "El Niño (ONI)"]
     for i, name in enumerate(inputs):
-        ax.text(0.05, 0.655 - i * 0.075, "• " + name, fontsize=17, color=NAVY, va="center")
+        y = 0.625 - i * 0.07
+        ax.text(0.05, y, name, fontsize=17, va="center")
+        if i < len(inputs) - 1:
+            ax.plot([0.05, 0.29], [y - 0.035, y - 0.035], color=GRID, linewidth=1.2)
+    ax.plot([0.305, 0.312, 0.312, 0.305], [0.645, 0.645, 0.185, 0.185], color=INK_2, linewidth=1.5)  # all of them
 
-    box(ax, 0.41, 0.53, 0.36, 0.27, "#fff4d6")
-    ax.text(0.59, 0.73, "Logistic regression", ha="center", fontsize=24, fontweight="bold", color=NAVY)
-    ax.text(0.59, 0.61, r"$p = \sigma(w \cdot x)$", ha="center", fontsize=28, color=NAVY)
+    block(ax, 0.36, 0.50, 0.36, 0.23)
+    ax.text(0.385, 0.675, "Logistic regression", fontsize=20, fontweight="semibold", va="center")
+    ax.text(0.385, 0.598, r"$p = \sigma(w \cdot x)$", fontsize=25, va="center")
+    ax.text(0.385, 0.535, "19 parameters, learned from 1980–2018", fontsize=14, color=INK_2, va="center")
 
-    box(ax, 0.41, 0.10, 0.36, 0.33, "#e3f4fd")
-    ax.text(0.59, 0.37, "Neural network", ha="center", fontsize=24, fontweight="bold", color=NAVY)
-    ax.text(0.59, 0.305, "8 hidden neurons (tanh)", ha="center", fontsize=17, color=NAVY)
-    for i in range(8):
-        ax.add_patch(Ellipse((0.485 + i * 0.03, 0.235), 0.022, 0.022 * 1920 / 1080,  # round on a 16:9 card
-                             facecolor=SKY, edgecolor=NAVY, linewidth=1.5))
-    ax.text(0.59, 0.145, r"$p = \sigma(w_2 \cdot \tanh(W_1 x + b_1) + b_2)$", ha="center", fontsize=19, color=NAVY)
+    block(ax, 0.36, 0.11, 0.36, 0.32)
+    ax.text(0.385, 0.385, "Neural network", fontsize=20, fontweight="semibold", va="center")
+    ax.text(0.385, 0.33, "8 hidden neurons (tanh)", fontsize=15, color=INK_2, va="center")
+    ax.scatter([0.395 + i * 0.03 for i in range(8)], [0.268] * 8, s=330, color=BLUE, edgecolor="#ffffff", linewidth=2)
+    ax.text(0.385, 0.195, r"$p = \sigma(w_2 \cdot \tanh(W_1 x + b_1) + b_2)$", fontsize=20, va="center")
+    ax.text(0.385, 0.138, "169 parameters, learned from 1980–2018", fontsize=14, color=INK_2, va="center")
 
-    box(ax, 0.83, 0.38, 0.14, 0.18, "#d9f2e3")
-    ax.text(0.90, 0.47, "P(rain\ntomorrow)", ha="center", va="center", fontsize=21, fontweight="bold", color=NAVY)
+    block(ax, 0.755, 0.40, 0.21, 0.10, color=BLUE, edge=BLUE, rounding=0.028)  # a pill: radius = half its height
+    ax.text(0.86, 0.45, "P(rain tomorrow)", fontsize=19, fontweight="semibold", color="#ffffff", ha="center", va="center")
 
-    arrow(ax, (0.335, 0.67), (0.40, 0.67))
-    arrow(ax, (0.335, 0.27), (0.40, 0.27))
-    arrow(ax, (0.785, 0.67), (0.825, 0.53))
-    arrow(ax, (0.785, 0.27), (0.825, 0.41))
-    fig.savefig(SCENES / "03_models.png", facecolor="white")
+    arrow(ax, (0.312, 0.615), (0.355, 0.615))
+    arrow(ax, (0.312, 0.27), (0.355, 0.27))
+    arrow(ax, (0.725, 0.615), (0.752, 0.47))
+    arrow(ax, (0.725, 0.27), (0.752, 0.43))
+    fig.savefig(SCENES / "03_models.png", facecolor=SURFACE)
     plt.close(fig)
 
 
 def sources_card():
     fig, ax = card()
-    ax.text(0.5, 0.70, "Data", ha="center", fontsize=34, fontweight="bold", color=SKY)
-    ax.text(0.5, 0.52, "Open-Meteo Historical Weather API (ERA5, CC BY 4.0)", ha="center", fontsize=25, color="white")
-    ax.text(0.5, 0.40, "NOAA CPC Oceanic Niño Index", ha="center", fontsize=25, color="white")
-    ax.text(0.5, 0.18, "Will it rain tomorrow in Tingo María?", ha="center", fontsize=19, color=LIGHT)
-    fig.savefig(SCENES / "06b_sources.png", facecolor=NAVY)
+    rain(ax, 11, 16, 0.80, 0.95, 0.70, 0.92)
+    ax.text(0.07, 0.66, "Data", fontsize=30, fontweight="semibold", va="center")
+    rows = [("Weather", "Open-Meteo Historical Weather API · ERA5 reanalysis · CC BY 4.0"),
+            ("El Niño", "NOAA Climate Prediction Center · Oceanic Niño Index · public domain")]
+    for i, (what, source) in enumerate(rows):
+        y = 0.53 - i * 0.1
+        ax.text(0.07, y, what, fontsize=19, color=INK_2, va="center")
+        ax.text(0.19, y, source, fontsize=19, va="center")
+    ax.plot([0.07, 0.93], [0.28, 0.28], color=GRID, linewidth=1.5)
+    ax.text(0.07, 0.21, "Will it rain tomorrow in Tingo María?  ·  Probability for AI", fontsize=16, color=INK_2,
+            va="center")
+    fig.savefig(SCENES / "06b_sources.png", facecolor=SURFACE)
     plt.close(fig)
 
 
