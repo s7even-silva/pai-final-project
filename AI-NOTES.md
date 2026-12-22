@@ -1,28 +1,42 @@
 # AI notes
 
-Herramienta: Claude Code (modelo Claude Opus 5.5, de Anthropic), en VS Code. Estas notas sirven para declarar el uso de IA al entregar (ver `AI-POLICY.md`).
+Tool: Claude Code (model Claude Opus 5.5, by Anthropic), in VS Code. These notes are for declaring the use of AI when submitting (see `AI-POLICY.md`).
 
-## Cómo salió la idea
+## How the idea came about
 
-- El estudiante empezó con un proyecto sobre sismos en Lima. El 20-dic-2026 lo dejó porque quería dos cosas: que la probabilidad la diera una regresión logística o una red neuronal pequeña (de los últimos temas del curso), y un proyecto más simple. Ese trabajo quedó en el historial de git (commit `f9901d9`).
-- Pidió ideas con la esencia de las de la web del curso: simples, sin muchos matices y rápidas de programar, no necesariamente del mismo tipo de tema. La IA propuso tres opciones: lluvia en Tingo María, calibración de los ratings de ajedrez o seguir con los sismos. Tingo María salió de que, al empezar, el estudiante había pedido ideas ligadas a la selva y a Tingo María.
-- El estudiante eligió "¿Lloverá mañana en Tingo María?".
+- The student started with a project about earthquakes in Lima. On 20-Dec-2026 they dropped it because they wanted two things: for the probability to come from a logistic regression or a small neural network (among the last topics of the course), and a simpler project. That work stayed in the git history (commit `f9901d9`).
+- They asked for ideas with the essence of the ones on the course website: simple, without many nuances and quick to code, not necessarily on the same kind of topic. The AI proposed three options: rain in Tingo María, calibration of chess ratings, or continuing with the earthquakes. Tingo María came from the fact that, at the start, the student had asked for ideas tied to the jungle and to Tingo María.
+- The student chose "Will it rain tomorrow in Tingo María?".
 
-## Lo que hizo o decidió el estudiante
+## What the student did or decided
 
-- Decidió cambiar de proyecto para que el modelo fuera una regresión logística o una red neuronal.
-- Eligió la pregunta entre las opciones de la IA.
-- Preguntó si el modelo tendría en cuenta los factores de los que depende la lluvia: lo del día, el mes y factores climáticos como El Niño. De ahí salió la opción de incluir El Niño.
-- Escribió sus predicciones en `lluvia/prediccion.md` y eligió las opciones: día con lluvia = 1 mm o más, años 1980–2026, test bloqueado del 2023-01-01 al 2026-12-19, todas las entradas del día, e incluir El Niño. Lo guardó en git (commit `10e55fd`, 20-dic-2026 23:31) antes de bajar los datos.
-- Bajó los datos de Open-Meteo (`lluvia/tingo_maria.csv`) con el comando que le dio la IA.
-- Decidió escribir él mismo el código del análisis.
-- Pendiente: escribir el código, abrir el test una sola vez, elegir entre PDF o app, y hacer el writeup, el video y la miniatura.
+- Decided to switch projects so that the model would be a logistic regression or a neural network.
+- Chose the question from among the AI's options.
+- Asked whether the model would take into account the factors that rain depends on: the day's conditions, the month, and climate factors like El Niño. That is where the option to include El Niño came from.
+- Wrote their predictions in `rain/prediction.md` (originally in Spanish, `lluvia/prediccion.md`) and chose the options: rainy day = 1 mm or more, years 1980–2026, locked test set from 2023-01-01 to 2026-12-19, all of the day's inputs, and including El Niño. Saved it in git (commit `10e55fd`, 20-Dec-2026 23:31) before downloading the data.
+- Downloaded the Open-Meteo data (`rain/tingo_maria.csv`) with the command the AI gave them.
+- Decided to write the analysis code themselves, and wrote it, in Spanish: `lluvia/analisis.py` (now `rain/analysis.py`), following `rain/GUIDE.md`. Ran it with the test set locked (`OPEN_TEST = False`).
+- Asked the AI to add to their code the extra outputs and figures it needed, and to translate the whole project into English, code included, because the course is in English. Asked to commit their Spanish code first (commit `d43c112`) and the translation after.
+- Decided to keep the parameters with the best validation score, before opening the test set.
+- Asked to remove the `[AI]` marks from the code, because the git history already shows which parts they wrote: their Spanish code is commit `d43c112`.
+- Still to do: open the test set only once, choose between a PDF or an app, and make the writeup, the video and the thumbnail.
 
-## Lo que hizo la IA
+## What the AI did
 
-- Propuso las tres opciones y comprobó que los datos de Open-Meteo y de Lichess se pueden bajar, sin mostrarle al estudiante datos de lluvia de Tingo María.
-- A pedido del estudiante, borró del repositorio los archivos de los sismos y el zip del starter pack, y devolvió `SOURCES.md` a la plantilla del curso.
-- Escribió la plantilla `lluvia/prediccion.md`. Las preguntas y las opciones son de la IA; las respuestas y las elecciones son del estudiante.
-- Agregó a la plantilla la opción de incluir El Niño (índice ONI de NOAA) y comprobó que ese archivo se puede bajar.
-- Bajó el índice ONI (`lluvia/oni.txt`). Revisó los dos archivos (filas, fechas, días faltantes, datos vacíos) sin mirar los valores de lluvia, y anotó las fuentes en `SOURCES.md` con las licencias verificadas.
-- Escribió `lluvia/GUIA.md`, una guía paso a paso con las fórmulas y pistas de pandas y numpy, para que el estudiante escriba el código. Con las versiones instaladas, comprobó que las pistas funcionan y cuántas filas debe tener cada parte, sin mirar los valores de lluvia.
+- Proposed the three options and checked that the Open-Meteo and Lichess data can be downloaded, without showing the student any rain data from Tingo María.
+- At the student's request, deleted the earthquake files and the starter pack zip from the repository, and returned `SOURCES.md` to the course template.
+- Wrote the `rain/prediction.md` template. The questions and the options are the AI's; the answers and the choices are the student's.
+- Added the option to include El Niño (NOAA's ONI index) to the template, and checked that this file can be downloaded.
+- Downloaded the ONI index (`rain/oni.txt`). Checked both files (rows, dates, missing days, empty values) without looking at the rain values, and recorded the sources in `SOURCES.md` with the verified licenses.
+- Wrote `rain/GUIDE.md`, a step-by-step guide with the formulas and pandas and numpy hints, so that the student could write the code. Using the installed library versions, it checked that the hints work and how many rows each part should have, without looking at the rain values.
+- Reviewed `rain/analysis.py` when the student asked (21-Dec-2026): found no errors and no leaks of information from the test set, and suggested what to add before opening the test set.
+- Translated the project into English and renamed the files (`lluvia/` became `rain/`). A helper AI agent translated the documents, and Claude checked them. The translated code gives exactly the same numbers as the student's Spanish code.
+- At the student's request, added to `rain/analysis.py` the following. These lines were first marked `[AI]`; the marks were removed at the student's request, and the git diff after commit `d43c112` shows them.
+  - The validation score is checked every 100 steps, and each model keeps the parameters with the best validation score. This applies the rule in `rain/GUIDE.md`: if validation goes down while training goes up, use fewer steps. It can be turned off with `KEEP_BEST_ON_VALIDATION = False`.
+  - One report runs the same code on validation and on the test set: score per day, average gap for each model, the winner's calibration, and comparisons repeated on 2000 resamples of whole months.
+  - Empty last days in the data are skipped.
+  - 7 figures at 1920×1080, for the video and the writeup.
+  - Claude ran it with the test set still locked.
+- Found, before the test set was opened, that Open-Meteo's default model ("best match") mixes ERA5 (up to 2016) with ECMWF IFS (from 2017). In the downloaded file, days with rain drop from about 67% to 41–53% in exactly 2017, while ERA5 alone stays at 63–68%. The download command the AI gave did not ask for ERA5 only, although `rain/prediction.md` says the data is ERA5. That was the AI's mistake.
+- Fixed three type warnings that VS Code showed in the AI's code. They didn't change any result.
+- Found that the neural network starts to memorize: its validation score peaks at about 2000–3000 steps and then goes down while the training score keeps going up.
